@@ -344,6 +344,185 @@ paths:
               required:
               - rating
               - comment
+  "/api/v1/admin_demo_login":
+    post:
+      summary: 1-click demo login as clinic_admin
+      tags:
+      - Auth
+      responses:
+        '200':
+          description: admin demo authenticated
+  "/api/v1/clinics":
+    get:
+      summary: List all connected clinics with doctor and reservation counts
+      tags:
+      - Clinics
+      responses:
+        '200':
+          description: clinics listed
+    post:
+      summary: Register a new partner clinic tenant
+      tags:
+      - Clinics
+      security:
+      - bearer_auth: []
+      parameters: []
+      responses:
+        '201':
+          description: clinic created with auto-generated slug and api_token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: Oasis Medical Hub
+                city:
+                  type: string
+                  example: Marrakech
+                country:
+                  type: string
+                  example: Morocco
+                phone:
+                  type: string
+                  example: "+212 524 00 11 22"
+                email:
+                  type: string
+                  example: hello@oasismed.dev
+                address:
+                  type: string
+                  example: 15 Avenue Mohammed VI, Marrakech
+                accent_color:
+                  type: string
+                  example: "#4338CA"
+              required:
+              - name
+  "/api/v1/clinics/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Update clinic details or active state
+      tags:
+      - Clinics
+      security:
+      - bearer_auth: []
+      parameters: []
+      responses:
+        '200':
+          description: clinic updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                active:
+                  type: boolean
+                  example: false
+                city:
+                  type: string
+                  example: Rabat
+  "/api/v1/doctors/{id}/restore":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Restore a soft-deleted doctor to active status
+      tags:
+      - Doctors
+      security:
+      - bearer_auth: []
+      responses:
+        '200':
+          description: doctor restored
+  "/api/v1/admin/reservations":
+    get:
+      summary: List all network reservations for Reception Desk
+      tags:
+      - Admin Operations
+      security:
+      - bearer_auth: []
+      parameters:
+      - name: clinic_slug
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: all reservations returned
+  "/api/v1/admin/doctors":
+    get:
+      summary: List active and archived doctors across clinics
+      tags:
+      - Admin Operations
+      security:
+      - bearer_auth: []
+      parameters:
+      - name: clinic_slug
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: removed
+        in: query
+        required: false
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: doctors returned
+  "/api/v1/admin/analytics":
+    get:
+      summary: Fetch multi-clinic revenue, status, and specialty analytics
+      tags:
+      - Admin Operations
+      security:
+      - bearer_auth: []
+      parameters:
+      - name: clinic_slug
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: analytics returned
+  "/api/v1/admin/reviews":
+    get:
+      summary: List all patient reviews across clinics
+      tags:
+      - Admin Operations
+      security:
+      - bearer_auth: []
+      parameters:
+      - name: clinic_slug
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: reviews returned
   "/api/v1/reservations":
     get:
       summary: List current patient reservations

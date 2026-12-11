@@ -30,7 +30,15 @@ class Review < ApplicationRecord
 
   after_commit :refresh_doctor_rating, on: %i[create update destroy]
 
-  def as_api_json
+  def as_api_json(include_context: false)
+    payload = base_review_json
+    payload.merge!(doctor: doctor&.as_api_json, clinic: doctor&.clinic&.as_summary_json) if include_context
+    payload
+  end
+
+  private
+
+  def base_review_json
     {
       id:,
       user_id:,
@@ -43,8 +51,6 @@ class Review < ApplicationRecord
       created_at: created_at&.iso8601
     }
   end
-
-  private
 
   def refresh_doctor_rating
     doctor&.recalculate_rating!

@@ -11,4 +11,13 @@ RSpec.describe 'API Portal & Health Check', type: :request do
     get '/up'
     expect(response).to have_http_status(:ok)
   end
+
+  it 'renders the customized branded Swagger UI at /api-docs/index.html without validator badge' do
+    get '/api-docs/index.html'
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include('Health Clinic API — Interactive OpenAPI Docs')
+    expect(response.body).to include('/favicon.svg')
+    expect(response.body).to include('/swagger-custom.css')
+    expect(response.body).to include('configObject.validatorUrl = null')
+  end
 end

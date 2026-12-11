@@ -1,12 +1,13 @@
 class Api::V1::DoctorsController < ApplicationController
-  before_action :authorize_request, only: %i[create update remove destroy]
-  before_action :set_doctor, only: %i[show availability update remove destroy]
+  before_action :authorize_request, only: %i[create update remove restore destroy]
+  before_action :set_doctor, only: %i[show availability update remove restore destroy]
 
   def index
     scope = params[:include_removed].to_s == 'true' ? Doctor.all : Doctor.active
+    scope = scope.for_clinic_slug(requested_clinic_slug) if requested_clinic_slug.present?
     scope = apply_filters(scope)
     scope = apply_sorting(scope)
-    doctors = scope.includes(:reviews)
+    doctors = scope.includes(:reviews, :clinic)
 
     render json: doctors.map(&:as_api_json), status: :ok
   end
@@ -29,7 +30,11 @@ class Api::V1::DoctorsController < ApplicationController
   end
 
   def create
-    doctor = Doctor.new(doctor_params)
+    attrs = doctor_params.to_h
+    attrs['clinic_id'] = Clinic.find_by(slug: requested_clinic_slug.downcase)&.id if attrs['clinic_id'].blank? && requested_clinic_slug.present?
+    attrs['clinic_id'] ||= Clinic.find_by(slug: 'health-clinic')&.id
+
+    doctor = Doctor.new(attrs)
     if doctor.save
       render json: doctor.as_api_json, status: :created
     else
@@ -48,6 +53,11 @@ class Api::V1::DoctorsController < ApplicationController
   def remove
     removed_flag = params.key?(:removed) ? ActiveModel::Type::Boolean.new.cast(params[:removed]) : true
     @doctor.update!(removed: removed_flag)
+    render json: @doctor.as_api_json, status: :ok
+  end
+
+  def restore
+    @doctor.update!(removed: false)
     render json: @doctor.as_api_json, status: :ok
   end
 
@@ -94,7 +104,7 @@ class Api::V1::DoctorsController < ApplicationController
     source.permit(
       :name, :specialization, :speciality, :city, :fee, :photo, :picture, :image_key,
       :experience_years, :bio, :consultation_duration, :clinic_address, :address,
-      :latitude, :longitude, :removed,
+      :latitude, :longitude, :removed, :clinic_id,
       languages: [], available_days: [], translations: {}
     )
   end

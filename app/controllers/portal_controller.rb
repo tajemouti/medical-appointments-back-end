@@ -21,6 +21,7 @@ class PortalController < ActionController::Base
       <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <title>Health Clinic API — Rails 7.2 &amp; OpenAPI 3.0</title>
         <style>
           :root {

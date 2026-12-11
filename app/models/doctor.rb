@@ -7,11 +7,13 @@ class Doctor < ApplicationRecord
   MAX_PHOTO_LENGTH = 260_000
   PHOTO_URL_REGEX = %r{\A(https?://[^\s]+|/images/[^\s]+|data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+)\z}i
 
+  belongs_to :clinic, optional: true
   has_many :appointments, dependent: :destroy
   has_many :users, through: :appointments
   has_many :reviews, dependent: :destroy
 
   scope :active, -> { where(removed: false) }
+  scope :for_clinic_slug, ->(slug) { slug.present? ? joins(:clinic).where(clinics: { slug: slug.to_s.downcase }) : all }
 
   before_validation :sync_legacy_and_modern_fields
 
@@ -65,6 +67,8 @@ class Doctor < ApplicationRecord
       consultation_duration:,
       rating: rating.to_f.round(2),
       reviews_count: reviews.size,
+      clinic_id:,
+      clinic: clinic&.as_summary_json,
       translations: translations || {}
     }
   end

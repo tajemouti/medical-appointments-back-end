@@ -1,4 +1,23 @@
 FactoryBot.define do
+  factory :clinic do
+    sequence(:name) { |n| "Partner Clinic #{n}" }
+    sequence(:slug) { |n| "partner-clinic-#{n}" }
+    city { 'Casablanca' }
+    country { 'Morocco' }
+    phone { '+212 522 00 00 00' }
+    email { 'ops@healthclinic.dev' }
+    address { '10 Boulevard d\'Anfa, Casablanca' }
+    accent_color { '#4338CA' }
+    active { true }
+    translations do
+      {
+        en: { name:, city: 'Casablanca', country: 'Morocco' },
+        fr: { name:, city: 'Casablanca', country: 'Maroc' },
+        ar: { name: 'عيادة شريكة', city: 'الدار البيضاء', country: 'المغرب' }
+      }
+    end
+  end
+
   factory :user do
     sequence(:username) { |n| "patient_#{n}" }
     name { Faker::Name.name }
