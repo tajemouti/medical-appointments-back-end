@@ -352,6 +352,39 @@ paths:
       responses:
         '200':
           description: admin demo authenticated
+  "/api/v1/admin_signup":
+    post:
+      summary: Register a new Clinic Manager (admin) account
+      tags:
+      - Auth
+      parameters: []
+      responses:
+        '201':
+          description: clinic manager account created
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: Dr. Leila Mansour
+                username:
+                  type: string
+                  example: leila_ops
+                email:
+                  type: string
+                  example: leila@clinicops.dev
+                password:
+                  type: string
+                  example: password123
+                password_confirmation:
+                  type: string
+                  example: password123
+              required:
+              - username
+              - password
   "/api/v1/clinics":
     get:
       summary: List all connected clinics with doctor and reservation counts

@@ -47,6 +47,15 @@ class Api::V1::AuthController < ApplicationController
     render json: { token: user.generate_jwt, user: user.as_public_json }, status: :ok
   end
 
+  def admin_signup
+    user = User.new(signup_params.merge(role: 'admin'))
+    if user.save
+      render json: { token: user.generate_jwt, user: user.as_public_json }, status: :created
+    else
+      render json: { errors: user.errors.full_messages }, status: :unprocessable_entity
+    end
+  end
+
   private
 
   def auth_params

@@ -20,6 +20,43 @@ RSpec.describe 'Multi-Clinic & Admin Operations API', type: :request do
     end
   end
 
+  path '/api/v1/admin_signup' do
+    post 'Register a new Clinic Manager (admin) account' do
+      tags 'Auth'
+      consumes 'application/json'
+      produces 'application/json'
+      parameter name: :payload, in: :body, schema: {
+        type: :object,
+        properties: {
+          name: { type: :string, example: 'Dr. Leila Mansour' },
+          username: { type: :string, example: 'leila_ops' },
+          email: { type: :string, example: 'leila@clinicops.dev' },
+          password: { type: :string, example: 'password123' },
+          password_confirmation: { type: :string, example: 'password123' }
+        },
+        required: %w[username password]
+      }
+
+      response '201', 'clinic manager account created' do
+        let(:payload) do
+          {
+            name: 'Dr. Leila Mansour',
+            username: "manager_#{SecureRandom.hex(4)}",
+            email: 'leila@clinicops.dev',
+            password: 'password123',
+            password_confirmation: 'password123'
+          }
+        end
+
+        run_test! do |response|
+          body = JSON.parse(response.body)
+          expect(body['token']).to be_present
+          expect(body.dig('user', 'role')).to eq('admin')
+        end
+      end
+    end
+  end
+
   path '/api/v1/clinics' do
     get 'List all connected clinics with doctor and reservation counts' do
       tags 'Clinics'

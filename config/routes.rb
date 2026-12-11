@@ -11,6 +11,7 @@ Rails.application.routes.draw do
       post '/signup', to: 'auth#signup'
       post '/demo_login', to: 'auth#demo_login'
       post '/admin_demo_login', to: 'auth#admin_demo_login'
+      post '/admin_signup', to: 'auth#admin_signup'
 
       resources :users, only: [:create]
       resources :clinics, only: %i[index create update]
