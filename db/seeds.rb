@@ -350,6 +350,246 @@ doctors_data = [
         bio: 'جراح أسنان متخصص في طب الأسنان الرقمي وتقويم الأسنان الشفاف وعلاج اللثة.'
       }
     }
+  },
+  {
+    name: 'Dr. Hicham El Fassi',
+    specialization: 'Endocrinology',
+    city: 'Fes',
+    fee: 90.0,
+    image_key: 'doctor-endocrinology.jpg',
+    photo: '/images/doctors/doctor-endocrinology.jpg',
+    experience_years: 14,
+    consultation_duration: 30,
+    rating: 4.9,
+    languages: %w[Arabic French English],
+    available_days: %w[Monday Tuesday Wednesday Thursday Friday],
+    clinic_address: '33 Avenue Hassan II, Ville Nouvelle, Fes',
+    latitude: 34.033126,
+    longitude: -5.000280,
+    bio: 'Endocrinologist focused on Type 2 diabetes care, thyroid disorders, hormonal balance, and metabolic health.',
+    translations: {
+      en: {
+        name: 'Dr. Hicham El Fassi',
+        specialization: 'Endocrinology',
+        city: 'Fes',
+        clinic_address: '33 Avenue Hassan II, Ville Nouvelle, Fes',
+        bio: 'Endocrinologist focused on Type 2 diabetes care, thyroid disorders, hormonal balance, and metabolic health.'
+      },
+      fr: {
+        name: 'Dr Hicham El Fassi',
+        specialization: 'Endocrinologie',
+        city: 'Fès',
+        clinic_address: '33 Avenue Hassan II, Ville Nouvelle, Fès',
+        bio: 'Endocrinologue spécialisé dans le diabète de type 2, les troubles thyroïdiens et l\'équilibre hormonal.'
+      },
+      ar: {
+        name: 'د. هشام الفاسي',
+        specialization: 'طب الغدد الصماء',
+        city: 'فاس',
+        clinic_address: '33 شارع الحسن الثاني، المدينة الجديدة، فاس',
+        bio: 'أخصائي غدد صماء متخصص في علاج السكري واضطرابات الغدة الدرقية والتوازن الهرموني.'
+      }
+    }
+  },
+  {
+    name: 'Dr. Amina Bouzid',
+    specialization: 'Pulmonology',
+    city: 'Agadir',
+    fee: 85.0,
+    image_key: 'doctor-pulmonology.jpg',
+    photo: '/images/doctors/doctor-pulmonology.jpg',
+    experience_years: 11,
+    consultation_duration: 30,
+    rating: 4.8,
+    languages: %w[Arabic French English],
+    available_days: %w[Monday Tuesday Thursday Friday Saturday],
+    clinic_address: '19 Avenue du Prince Moulay Abdellah, Agadir',
+    latitude: 30.427755,
+    longitude: -9.598107,
+    bio: 'Respiratory specialist dedicated to asthma management, spirometry testing, sleep apnea, and chronic cough care.',
+    translations: {
+      en: {
+        name: 'Dr. Amina Bouzid',
+        specialization: 'Pulmonology',
+        city: 'Agadir',
+        clinic_address: '19 Avenue du Prince Moulay Abdellah, Agadir',
+        bio: 'Respiratory specialist dedicated to asthma management, spirometry testing, sleep apnea, and chronic cough care.'
+      },
+      fr: {
+        name: 'Dre Amina Bouzid',
+        specialization: 'Pneumologie',
+        city: 'Agadir',
+        clinic_address: '19 Avenue du Prince Moulay Abdellah, Agadir',
+        bio: 'Pneumologue dédiée à la prise en charge de l\'asthme, à la spirométrie et aux troubles respiratoires.'
+      },
+      ar: {
+        name: 'د. أمينة بوزيد',
+        specialization: 'طب الرئة والتنفس',
+        city: 'أكادير',
+        clinic_address: '19 شارع الأمير مولاي عبد الله، أكادير',
+        bio: 'طبيبة أمراض صدرية متخصصة في علاج الربو وفحوصات وظائف التنفس وانقطاع النفس أثناء النوم.'
+      }
+    }
+  },
+  {
+    name: 'Dr. Rachid Benjelloun',
+    specialization: 'ENT / Otolaryngology',
+    city: 'Oujda',
+    fee: 80.0,
+    image_key: 'doctor-ent.jpg',
+    photo: '/images/doctors/doctor-ent.jpg',
+    experience_years: 13,
+    consultation_duration: 30,
+    rating: 4.8,
+    languages: %w[Arabic French English],
+    available_days: %w[Monday Tuesday Wednesday Thursday Friday],
+    clinic_address: '44 Boulevard Mohammed Derfoufi, Oujda',
+    latitude: 34.681389,
+    longitude: -1.908583,
+    bio: 'ENT surgeon treating sinusitis, hearing loss, vertigo, pediatric ear care, and voice disorders.',
+    translations: {
+      en: {
+        name: 'Dr. Rachid Benjelloun',
+        specialization: 'ENT / Otolaryngology',
+        city: 'Oujda',
+        clinic_address: '44 Boulevard Mohammed Derfoufi, Oujda',
+        bio: 'ENT surgeon treating sinusitis, hearing loss, vertigo, pediatric ear care, and voice disorders.'
+      },
+      fr: {
+        name: 'Dr Rachid Benjelloun',
+        specialization: 'ORL',
+        city: 'Oujda',
+        clinic_address: '44 Boulevard Mohammed Derfoufi, Oujda',
+        bio: 'Spécialiste ORL traitant sinusites, troubles de l\'audition, vertiges et affections de la gorge.'
+      },
+      ar: {
+        name: 'د. رشيد بنجلون',
+        specialization: 'أنف وأذن وحنجرة',
+        city: 'وجدة',
+        clinic_address: '44 شارع محمد الدرفوفي، وجدة',
+        bio: 'أخصائي أنف وأذن وحنجرة يعالج التهابات الجيوب الأنفية وضعف السمع والدوار واضطرابات الصوت.'
+      }
+    }
+  },
+  {
+    name: 'Dr. Sophie Mercier',
+    specialization: 'Psychiatry',
+    city: 'Lyon',
+    fee: 115.0,
+    image_key: 'doctor-psychiatry.jpg',
+    photo: '/images/doctors/doctor-psychiatry.jpg',
+    experience_years: 12,
+    consultation_duration: 45,
+    rating: 4.9,
+    languages: %w[French English],
+    available_days: %w[Monday Tuesday Wednesday Thursday Friday],
+    clinic_address: '28 Rue de la République, 69002 Lyon',
+    latitude: 45.764043,
+    longitude: 4.835659,
+    bio: 'Compassionate psychiatrist supporting patients with anxiety, burnout recovery, sleep therapy, and holistic mental health.',
+    translations: {
+      en: {
+        name: 'Dr. Sophie Mercier',
+        specialization: 'Psychiatry',
+        city: 'Lyon',
+        clinic_address: '28 Rue de la République, 69002 Lyon',
+        bio: 'Compassionate psychiatrist supporting patients with anxiety, burnout recovery, sleep therapy, and holistic mental health.'
+      },
+      fr: {
+        name: 'Dre Sophie Mercier',
+        specialization: 'Psychiatrie',
+        city: 'Lyon',
+        clinic_address: '28 Rue de la République, 69002 Lyon',
+        bio: 'Psychiatre bienveillante accompagnant l\'anxiété, l\'épuisement professionnel et les troubles du sommeil.'
+      },
+      ar: {
+        name: 'د. صوفي ميرسييه',
+        specialization: 'الطب النفسي',
+        city: 'ليون',
+        clinic_address: '28 شارع الجمهورية، 69002 ليون',
+        bio: 'طبيبة نفسية متخصصة في علاج القلق والإرهاق النفسي واضطرابات النوم ودعم الصحة النفسية الشاملة.'
+      }
+    }
+  },
+  {
+    name: 'Dr. Laila Kettani',
+    specialization: 'Gynecology & Obstetrics',
+    city: 'Kenitra',
+    fee: 90.0,
+    image_key: 'doctor-gynecology.jpg',
+    photo: '/images/doctors/doctor-gynecology.jpg',
+    experience_years: 15,
+    consultation_duration: 30,
+    rating: 4.9,
+    languages: %w[Arabic French English],
+    available_days: %w[Monday Tuesday Wednesday Thursday Saturday],
+    clinic_address: '16 Avenue Mohammed Diouri, Kenitra',
+    latitude: 34.261012,
+    longitude: -6.580201,
+    bio: 'OB-GYN specialist providing prenatal follow-up, preventive women\'s health, ultrasound diagnostics, and fertility counseling.',
+    translations: {
+      en: {
+        name: 'Dr. Laila Kettani',
+        specialization: 'Gynecology & Obstetrics',
+        city: 'Kenitra',
+        clinic_address: '16 Avenue Mohammed Diouri, Kenitra',
+        bio: 'OB-GYN specialist providing prenatal follow-up, preventive women\'s health, ultrasound diagnostics, and fertility counseling.'
+      },
+      fr: {
+        name: 'Dre Laila Kettani',
+        specialization: 'Gynécologie-Obstétrique',
+        city: 'Kénitra',
+        clinic_address: '16 Avenue Mohammed Diouri, Kénitra',
+        bio: 'Gynécologue-obstétricienne assurant le suivi prénatal, la prévention féminine et l\'échographie.'
+      },
+      ar: {
+        name: 'د. ليلى الكتاني',
+        specialization: 'طب النساء والتوليد',
+        city: 'القنيطرة',
+        clinic_address: '16 شارع محمد الديوري، القنيطرة',
+        bio: 'أخصائية طب النساء والتوليد تقدم متابعة الحمل والرعاية الوقائية للمرأة والتشخيص بالموجات فوق الصوتية.'
+      }
+    }
+  },
+  {
+    name: 'Dr. Daniel Patel',
+    specialization: 'Rheumatology',
+    city: 'Toronto',
+    fee: 130.0,
+    image_key: 'doctor-rheumatology.jpg',
+    photo: '/images/doctors/doctor-rheumatology.jpg',
+    experience_years: 17,
+    consultation_duration: 40,
+    rating: 4.8,
+    languages: %w[English French],
+    available_days: %w[Monday Tuesday Wednesday Friday],
+    clinic_address: '215 Bay Street, Suite 400, Toronto, ON',
+    latitude: 43.653226,
+    longitude: -79.383184,
+    bio: 'Rheumatologist specializing in inflammatory arthritis, autoimmune joint disorders, osteoporosis, and mobility preservation.',
+    translations: {
+      en: {
+        name: 'Dr. Daniel Patel',
+        specialization: 'Rheumatology',
+        city: 'Toronto',
+        clinic_address: '215 Bay Street, Suite 400, Toronto, ON',
+        bio: 'Rheumatologist specializing in inflammatory arthritis, autoimmune joint disorders, osteoporosis, and mobility preservation.'
+      },
+      fr: {
+        name: 'Dr Daniel Patel',
+        specialization: 'Rhumatologie',
+        city: 'Toronto',
+        clinic_address: '215 Bay Street, Suite 400, Toronto, ON',
+        bio: 'Rhumatologue spécialisé dans l\'arthrite inflammatoire, les maladies auto-immunes et l\'ostéoporose.'
+      },
+      ar: {
+        name: 'د. دانيال باتيل',
+        specialization: 'أمراض المفاصل والروماتيزم',
+        city: 'تورونتو',
+        clinic_address: '215 شارع باي، جناح 400، تورونتو',
+        bio: 'أخصائي روماتيزم متخصص في التهاب المفاصل المناعي وهشاشة العظام والحفاظ على مرونة الحركة.'
+      }
+    }
   }
 ]
 

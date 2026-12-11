@@ -10,7 +10,13 @@ class AiTriageService
     'Neurology' => %w[migraine headache dizzy numbness nerve seizure memory tête vertige صداع نصفي أعصاب],
     'Orthopedics' => %w[knee joint back bone fracture sprain shoulder muscle genou dos épaule ركبة ظهر عظام مفاصل],
     'Ophthalmology' => %w[eye vision blurry red eye lens sight oeil vue yeux عين نظر بصر],
-    'Dental Care' => %w[tooth teeth gum cavity jaw molar dent gencive أسنان ضرس لثة]
+    'Dental Care' => %w[tooth teeth gum cavity jaw molar dent gencive أسنان ضرس لثة],
+    'Endocrinology' => %w[diabetes thyroid insulin hormone glucose metabolism diabète thyroïde سكري غدة درقية هرمون],
+    'Pulmonology' => %w[asthma cough wheezing lung bronchitis breathing asthme toux poumon ربو سعال رئة تنفس],
+    'ENT / Otolaryngology' => %w[ear nose throat sinus tonsil hearing vertigo oreille nez gorge sinusite أذن أنف حنجرة جيوب],
+    'Psychiatry' => %w[anxiety depression stress panic insomnia mental anxiété dépression sommeil قلق اكتئاب توتر أرق نفسي],
+    'Gynecology & Obstetrics' => %w[pregnancy prenatal gynecology menstrual pelvic grossesse gynécologie حمل نساء توليد],
+    'Rheumatology' => %w[arthritis lupus gout inflammation swollen joints arthrite rhumatisme روماتيزم التهاب مفاصل]
   }.freeze
 
   URGENT_KEYWORDS = %w[
