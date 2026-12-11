@@ -1,27 +1,28 @@
 require 'rails_helper'
 
 RSpec.describe Appointment, type: :model do
-  describe 'validations' do
-    it 'should be valid with valid credentials' do
-      appointment = FactoryBot.create(:appointment)
-      expect(appointment).to be_valid
-    end
+  it 'prevents double-booking the same doctor on the same date and time_slot' do
+    doctor = create(:doctor)
+    date = Date.current + 4.days
+    create(:appointment, doctor:, date:, time_slot: '14:00', status: 'confirmed')
 
-    it 'is not valid without an appointment time' do
-      appointment = Appointment.new(appointment_time: nil)
-      expect(appointment).to_not be_valid
-    end
+    duplicate = build(:appointment, doctor:, date:, time_slot: '14:00', status: 'confirmed')
+    expect(duplicate).not_to be_valid
+    expect(duplicate.errors[:time_slot]).to be_present
   end
 
-  describe 'associations' do
-    it 'should belong to a user' do
-      association = described_class.reflect_on_association(:user)
-      expect(association.macro).to eq :belongs_to
-    end
+  it 'allows re-booking a cancelled slot' do
+    doctor = create(:doctor)
+    date = Date.current + 5.days
+    create(:appointment, doctor:, date:, time_slot: '15:00', status: 'cancelled')
 
-    it 'should belong to a doctor' do
-      association = described_class.reflect_on_association(:doctor)
-      expect(association.macro).to eq :belongs_to
-    end
+    rebooked = build(:appointment, doctor:, date:, time_slot: '15:00', status: 'confirmed')
+    expect(rebooked).to be_valid
+  end
+
+  it 'generates valid iCalendar (ICS) content' do
+    appointment = create(:appointment)
+    ics = appointment.to_ics
+    expect(ics).to include('BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'END:VCALENDAR')
   end
 end

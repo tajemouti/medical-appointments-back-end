@@ -1,5 +1,13 @@
 <a name="readme-top"></a>
 
+<div align="center">
+  <img src="public/brand/ajrass-logo-3d.svg" alt="Ajrass Brand Logo" width="120" />
+  <h1>Health Clinic API</h1>
+  <p><strong>Rails 7.2 REST API &bull; PostgreSQL &bull; Interactive OpenAPI 3.0 Swagger &bull; Real Medical APIs (OpenFDA &amp; NIH) &bull; Trilingual AI Care Navigator</strong></p>
+</div>
+
+---
+
 # 📗 Table of Contents
 
 - [📖 About the Project](#about-project)
@@ -24,27 +32,31 @@
 
 # 📖 Health Clinic API <a name="about-project"></a>
 
-**Health Clinic API** This repository contains the Rails back-end API for the "Doctor Appointments" capstone project. The API serves as the foundation for user authentication, doctor management, appointment reservations, and related functionalities. It utilizes PostgreSQL as the database and is designed to be a robust and secure backend system. The API exposes endpoints for user login, doctor listing, doctor details, reservation creation, and user reservation listing. Additionally, it implements features such as marking a doctor as removed and comprehensive documentation for seamless integration with the front-end.
+**Health Clinic API** is the Ruby on Rails 7.2 + PostgreSQL back-end API for the **Health Clinic** medical appointments platform. It powers JWT authentication (including 1-click demo patient access), a trilingual (`EN`/`FR`/`AR`) specialist directory with clinic coordinates, double-booking-protected reservations with live slot availability and `.ics` calendar exports, verified patient reviews, real-time public medical reference proxies (**OpenFDA** & **NIH ClinicalTables**), a trilingual **AI Care Navigator**, a branded API portal at `/`, and interactive **Swagger UI** documentation at `/api-docs`.
 
 ## 🛠 Built With <a name="built-with"></a>
-Ruby on Rails, Visual Studia Code, WSL
 
 ### Tech Stack <a name="tech-stack"></a>
 
-- **Ruby on Rails**
+- **Ruby 3.4.9 & Ruby on Rails 7.2 (API Mode)**
 - **PostgreSQL**
-- **WSL**
+- **JWT + bcrypt**
+- **RSpec + rswag (OpenAPI 3.0 / Swagger UI)**
+- **OpenFDA Drug Label API & NIH ClinicalTables API**
 
 ### Key Features <a name="key-features"></a>
 
-- **User Authentication**
-- **Doctor Management**
-- **Reservation System**
-- **API Documentation**
+- **Authentication & 1-Click Demo Login:** `POST /api/v1/login`, `POST /api/v1/signup`, `POST /api/v1/demo_login`.
+- **Trilingual Doctor Directory & Reviews:** Filterable search (including `en`/`fr`/`ar` JSONB translations), live availability slots, soft-delete management, and automatic average rating recalculation from patient reviews.
+- **Smart Reservations & Calendar Export:** Double-booking prevention on `(doctor_id, date, time_slot)`, reschedule/cancel updates, and downloadable `.ics` iCalendar invites.
+- **Real Medical Reference Proxy:** Cached server-side lookups against **OpenFDA** (`/api/v1/health_reference/medications`) and **NIH ClinicalTables** (`/api/v1/health_reference/conditions`) with safe fallbacks.
+- **AI Care Navigator:** `POST /api/v1/ai_triage` powered by Gemini (`GEMINI_API_KEY`) with a trilingual deterministic clinical fallback engine.
+- **Interactive Swagger UI (`/api-docs`) & API Portal (`/`):** Try every endpoint live in the browser.
 
 ## 🚀 Live Demo <a name="live-demo"></a>
 
-- [Live Demo Link](https://medical-appointments-booking-wizard.onrender.com/)
+- [Live API Portal](https://medical-appointments-booking-wizard.onrender.com/)
+- [Interactive Swagger Docs (`/api-docs`)](https://medical-appointments-booking-wizard.onrender.com/api-docs)
 
 ## Kanban Board <a name="kanban-board"></a>
 
@@ -57,46 +69,47 @@ Ruby on Rails, Visual Studia Code, WSL
 
 ### Setup <a name="setup"></a>
 
-In order to use this project.. Clone this repository to your desired folder by pasting this command in your command line interface:
+Clone this repository:
 
+```bash
+git clone https://github.com/tajemouti/medical-appointments-back-end.git
+cd medical-appointments-back-end
 ```
-  git clone https://github.com/tajemouti/medical-appointments-back-end.git
-```
-  
-  You can also clone the front-end project using the following command:
 
-```  
-  git clone https://github.com/tajemouti/medical-appointments-front-end.git
+You can also clone the front-end project:
+
+```bash
+git clone https://github.com/tajemouti/medical-appointments-front-end.git
 ```
+
 ### Prerequisites <a name="prerequisites"></a>
 
-  Ruby on Rails
-  Git
+- Ruby 3.4.9
+- PostgreSQL 14+
+- Bundler
 
 ### Install <a name="install"></a>
 
-To install the project's dependencies, run:
-
-```
-  bundle install
-  rails db:create
-  rails db:migrate
+```bash
+cp .env.example .env
+bundle install
+bin/rails db:prepare
 ```
 
 ### Usage <a name="usage"></a>
 
-To run the project, execute the following command:
-
-```
-  rails server
+```bash
+bin/rails server
 ```
 
-### Run tests <a name="run tests"></a>
+Visit `http://localhost:3000` for the API Portal or `http://localhost:3000/api-docs` for Interactive Swagger UI.
 
-To test, run:
+### Run tests <a name="run-tests"></a>
 
-```
-  rspec
+```bash
+bundle exec rspec
+bundle exec rubocop
+bundle exec rake rswag:specs:swaggerize
 ```
 
 ### Front-end Project <a name="front-end"></a>
@@ -110,14 +123,13 @@ Front-end project [link](https://github.com/tajemouti/medical-appointments-front
 - GitHub: [@Shah](https://github.com/shahzaman900)
 - GitHub: [@Wonde](https://github.com/wacoo)
 - GitHub: [@Enoch](https://github.com/Bettenoch)
-- GitHub: [@Ajrass](https://github.com/tajemouti)
+- GitHub: [@Ajrass](https://github.com/tajemouti) — Portfolio: [ajrass.vercel.app](https://ajrass.vercel.app)
 
 ## 🔭 Future Features <a name="future-features"></a>
 
-- **Enhanced Authentication**
-- **Advanced Doctor Management**
-- **Appointment Reminders**
-- **Analytics and Reporting**
+- **Automated Email & SMS Appointment Reminders**
+- **Telehealth WebRTC Video Rooms**
+- **Clinic Analytics & Exportable Reports**
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -137,12 +149,12 @@ Kindly give this project a star if you like it.
 
 ## 🙏 Acknowledgments <a name="acknowledgements"></a>
 
-We would like to thank Microverse.
+We would like to thank **Microverse**.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## 📝 License <a name="license"></a>
 
-This project is [MIT](/LICENSE) license.
+This project is [MIT](/LICENSE) licensed.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>

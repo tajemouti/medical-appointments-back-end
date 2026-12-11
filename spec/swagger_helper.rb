@@ -7,20 +7,23 @@ RSpec.configure do |config|
     'v1/swagger.yaml' => {
       openapi: '3.0.1',
       info: {
-        title: 'API V1',
-        version: 'v1'
+        title: 'Health Clinic API',
+        version: 'v1',
+        description: 'Interactive OpenAPI 3.0 documentation for the Health Clinic Rails 7.2 API.'
       },
-      paths: {},
       servers: [
-        {
-          url: 'http://{defaultHost}',
-          variables: {
-            defaultHost: {
-              default: 'localhost:3000'
-            }
+        { url: '/', description: 'Current Server (Localhost / Render)' }
+      ],
+      components: {
+        securitySchemes: {
+          bearer_auth: {
+            type: :http,
+            scheme: :bearer,
+            bearerFormat: 'JWT'
           }
         }
-      ]
+      },
+      paths: {}
     }
   }
 

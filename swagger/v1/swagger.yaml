@@ -1,46 +1,29 @@
 ---
 openapi: 3.0.1
 info:
-  title: Medical Appointments Wizard API
+  title: Health Clinic API
   version: v1
-security:
-  - bearerAuth: []
+  description: Interactive OpenAPI 3.0 documentation for the Health Clinic Rails 7.2
+    API.
+servers:
+- url: "/"
+  description: Current Server (Localhost / Render)
+components:
+  securitySchemes:
+    bearer_auth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
 paths:
-  "/api/v1/users":
+  "/api/v1/signup":
     post:
-      summary: create user
+      summary: Register a new patient account
+      tags:
+      - Auth
+      parameters: []
       responses:
         '201':
-          description: user created
-        '422':
-          description: unprocessable entity
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                user:
-                  type: object
-                  properties:
-                    username:
-                      type: string
-                    password:
-                      type: string
-                  required:
-                    - username
-                    - password
-              required:
-                - user
-
-  "/api/v1/login":
-    post:
-      summary: login auth
-      responses:
-        '200':
-          description: successful
-        '401':
-          description: unauthorized
+          description: account created
       requestBody:
         content:
           application/json:
@@ -49,23 +32,168 @@ paths:
               properties:
                 username:
                   type: string
+                  example: new_patient
+                name:
+                  type: string
+                  example: Lina Mansour
+                email:
+                  type: string
+                  example: lina@healthclinic.dev
                 password:
                   type: string
+                  example: password123
+                password_confirmation:
+                  type: string
+                  example: password123
               required:
-                - username
-                - password
-
+              - username
+              - password
+  "/api/v1/login":
+    post:
+      summary: Authenticate with username and password
+      tags:
+      - Auth
+      parameters: []
+      responses:
+        '200':
+          description: authenticated
+        '401':
+          description: invalid credentials
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: demo_patient
+                password:
+                  type: string
+                  example: password123
+              required:
+              - username
+              - password
+  "/api/v1/demo_login":
+    post:
+      summary: 1-click login as demo_patient
+      tags:
+      - Auth
+      responses:
+        '200':
+          description: demo patient authenticated
+  "/api/v1/stats":
+    get:
+      summary: Fetch clinic aggregate statistics
+      tags:
+      - Stats
+      responses:
+        '200':
+          description: stats returned
+  "/api/v1/health_reference/medications":
+    get:
+      summary: Search medication information via OpenFDA proxy
+      tags:
+      - Health Reference
+      parameters:
+      - name: q
+        in: query
+        required: false
+        example: ibuprofen
+        schema:
+          type: string
+      responses:
+        '200':
+          description: medications returned
+  "/api/v1/health_reference/conditions":
+    get:
+      summary: Search medical conditions via NIH ClinicalTables proxy
+      tags:
+      - Health Reference
+      parameters:
+      - name: q
+        in: query
+        required: false
+        example: migraine
+        schema:
+          type: string
+      responses:
+        '200':
+          description: conditions returned
+  "/api/v1/ai_triage":
+    post:
+      summary: AI Care Navigator symptom routing (EN/FR/AR)
+      tags:
+      - AI Care Navigator
+      parameters: []
+      responses:
+        '200':
+          description: triage guidance returned
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                symptoms:
+                  type: string
+                  example: Recurring throbbing migraine headache with light sensitivity
+                locale:
+                  type: string
+                  example: en
+              required:
+              - symptoms
   "/api/v1/doctors":
     get:
-      summary: list doctors
+      summary: List active doctors with filters and trilingual search
+      tags:
+      - Doctors
+      parameters:
+      - name: search
+        in: query
+        required: false
+        description: Search across name, specialty, city, bio, and translations
+        schema:
+          type: string
+      - name: specialization
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: city
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: min_rating
+        in: query
+        required: false
+        schema:
+          type: number
+      - name: max_fee
+        in: query
+        required: false
+        schema:
+          type: number
+      - name: sort
+        in: query
+        required: false
+        description: rating_desc | fee_asc | fee_desc | experience_desc | name_asc
+        schema:
+          type: string
       responses:
         '200':
-          description: successful
+          description: doctors listed
     post:
-      summary: create doctor
+      summary: Create a new doctor
+      tags:
+      - Doctors
+      security:
+      - bearer_auth: []
+      parameters: []
       responses:
-        '200':
-          description: successful
+        '201':
+          description: doctor created
       requestBody:
         content:
           application/json:
@@ -74,46 +202,160 @@ paths:
               properties:
                 name:
                   type: string
-                picture:
+                  example: Dr. Amine Fassi
+                specialization:
                   type: string
-                speciality:
+                  example: Cardiology
+                city:
                   type: string
-                address:
+                  example: Rabat
+                fee:
+                  type: number
+                  example: 85.0
+                clinic_address:
                   type: string
+                  example: 12 Avenue Mohammed V, Rabat
+                image_key:
+                  type: string
+                  example: doctor-cardiology.jpg
+                bio:
+                  type: string
+                  example: Dedicated cardiology specialist.
               required:
-                - name
-                - picture
-                - speciality
-                - address
+              - name
+              - specialization
+              - city
   "/api/v1/doctors/{id}":
     parameters:
-      - name: id
-        in: path
-        description: id
-        required: true
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Fetch doctor details with reviews
+      tags:
+      - Doctors
+      responses:
+        '200':
+          description: doctor found
+    patch:
+      summary: Update doctor details
+      tags:
+      - Doctors
+      security:
+      - bearer_auth: []
+      parameters: []
+      responses:
+        '200':
+          description: doctor updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fee:
+                  type: number
+                  example: 105.0
+                city:
+                  type: string
+                  example: Casablanca
+  "/api/v1/doctors/{id}/availability":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    - name: date
+      in: query
+      required: false
+      example: '2026-05-15'
+      schema:
+        type: string
+    get:
+      summary: Fetch available time slots for a doctor on a given date
+      tags:
+      - Availability
+      responses:
+        '200':
+          description: availability slots returned
+  "/api/v1/doctors/{id}/remove":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Soft-delete or restore a doctor
+      tags:
+      - Doctors
+      security:
+      - bearer_auth: []
+      responses:
+        '200':
+          description: doctor soft-deleted
+  "/api/v1/doctors/{doctor_id}/reviews":
+    parameters:
+    - name: doctor_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    post:
+      summary: Submit a patient review for a doctor
+      tags:
+      - Reviews
+      security:
+      - bearer_auth: []
+      parameters: []
+      responses:
+        '201':
+          description: review created
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rating:
+                  type: integer
+                  example: 5
+                comment:
+                  type: string
+                  example: Excellent specialist with clear explanations.
+              required:
+              - rating
+              - comment
+  "/api/v1/reservations":
+    get:
+      summary: List current patient reservations
+      tags:
+      - Reservations
+      security:
+      - bearer_auth: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        description: confirmed | completed | cancelled | upcoming | past
         schema:
           type: string
-    get:
-      summary: show doctor
       responses:
         '200':
-          description: successful
-    delete:
-      summary: delete doctor
-      responses:
-        '200':
-          description: successful
-  "/api/v1/appointments":
-    get:
-      summary: list appointments
-      responses:
-        '200':
-          description: successful
+          description: reservations listed
     post:
-      summary: create appointment
+      summary: Create a new appointment reservation
+      tags:
+      - Reservations
+      security:
+      - bearer_auth: []
+      parameters: []
       responses:
-        '200':
-          description: successful
+        '201':
+          description: reservation created
       requestBody:
         content:
           application/json:
@@ -122,43 +364,80 @@ paths:
               properties:
                 doctor_id:
                   type: integer
-                appointment_time:
+                  example: 1
+                date:
                   type: string
-                  format: date-time
+                  example: '2026-05-20'
+                time_slot:
+                  type: string
+                  example: '10:30'
                 city:
                   type: string
+                  example: Casablanca
+                visit_type:
+                  type: string
+                  example: in_person
+                notes:
+                  type: string
+                  example: Annual checkup
               required:
-                - doctor_id
-                - appointment_time
-                - city
-  "/api/v1/appointments/{id}":
+              - doctor_id
+              - date
+              - time_slot
+  "/api/v1/reservations/{id}":
     parameters:
-      - name: id
-        in: path
-        description: id
-        required: true
-        schema:
-          type: string
-    get:
-      summary: show appointment
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Reschedule or cancel a reservation
+      tags:
+      - Reservations
+      security:
+      - bearer_auth: []
+      parameters: []
       responses:
         '200':
-          description: successful
+          description: reservation updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                  example: '2026-05-22'
+                time_slot:
+                  type: string
+                  example: '14:00'
+                status:
+                  type: string
+                  example: cancelled
     delete:
-      summary: delete appointment
+      summary: Delete a reservation
+      tags:
+      - Reservations
+      security:
+      - bearer_auth: []
       responses:
         '200':
-          description: successful
-
-servers:
-  - url: https://{defaultHost}
-    variables:
-      defaultHost:
-        default: medical-appointments-booking-wizard.onrender.com
-
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
+          description: reservation deleted
+  "/api/v1/reservations/{id}/calendar.ics":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Download reservation as an iCalendar (.ics) file
+      tags:
+      - Reservations
+      security:
+      - bearer_auth: []
+      responses:
+        '200':
+          description: iCalendar file generated
