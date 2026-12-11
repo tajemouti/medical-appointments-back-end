@@ -55,8 +55,8 @@
 
 ## 🚀 Live Demo <a name="live-demo"></a>
 
-- [Live API Portal](https://medical-appointments-booking-wizard.onrender.com/)
-- [Interactive Swagger Docs (`/api-docs`)](https://medical-appointments-booking-wizard.onrender.com/api-docs)
+- [Live API Portal](https://health-clinic-j0vu.onrender.com/)
+- [Interactive Swagger Docs (`/api-docs`)](https://health-clinic-j0vu.onrender.com/api-docs/)
 
 ## Kanban Board <a name="kanban-board"></a>
 
