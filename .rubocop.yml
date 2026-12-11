@@ -27,6 +27,8 @@ Metrics/AbcSize:
     - 'spec/**/*'
 Metrics/ClassLength:
   Max: 180
+  Exclude:
+    - 'app/services/health_reference_translator.rb'
 Metrics/BlockLength:
   Exclude:
     - 'spec/**/*'

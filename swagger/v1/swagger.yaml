@@ -92,7 +92,7 @@ paths:
           description: stats returned
   "/api/v1/health_reference/medications":
     get:
-      summary: Search medication information via OpenFDA proxy
+      summary: Search medication information via OpenFDA proxy (supports en, fr, ar)
       tags:
       - Health Reference
       parameters:
@@ -102,12 +102,20 @@ paths:
         example: ibuprofen
         schema:
           type: string
+      - name: locale
+        in: query
+        required: false
+        example: ar
+        description: 'Response locale: en | fr | ar'
+        schema:
+          type: string
       responses:
         '200':
           description: medications returned
   "/api/v1/health_reference/conditions":
     get:
-      summary: Search medical conditions via NIH ClinicalTables proxy
+      summary: Search medical conditions via NIH ClinicalTables proxy (supports en,
+        fr, ar)
       tags:
       - Health Reference
       parameters:
@@ -115,6 +123,13 @@ paths:
         in: query
         required: false
         example: migraine
+        schema:
+          type: string
+      - name: locale
+        in: query
+        required: false
+        example: ar
+        description: 'Response locale: en | fr | ar'
         schema:
           type: string
       responses:

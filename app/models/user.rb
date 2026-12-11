@@ -1,4 +1,10 @@
 class User < ApplicationRecord
+  SEEDED_NAME_TRANSLATIONS = {
+    'demo_patient' => { en: 'Samira El Amrani', fr: 'Samira El Amrani', ar: 'سميرة العمراني' },
+    'clinic_admin' => { en: 'Dr. Karim Mansouri', fr: 'Dr Karim Mansouri', ar: 'د. كريم منصوري' },
+    'adam_bennani' => { en: 'Adam Bennani', fr: 'Adam Bennani', ar: 'آدم بناني' }
+  }.freeze
+
   has_secure_password
 
   has_many :appointments, dependent: :destroy
@@ -20,13 +26,22 @@ class User < ApplicationRecord
     find(decoded['id'])
   end
 
+  def display_translations
+    SEEDED_NAME_TRANSLATIONS[username] || {
+      en: name.presence || username,
+      fr: name.presence || username,
+      ar: name.presence || username
+    }
+  end
+
   def as_public_json
     {
       id:,
       username:,
       name: name.presence || username,
       email:,
-      role:
+      role:,
+      translations: display_translations
     }
   end
 

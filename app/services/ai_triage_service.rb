@@ -123,19 +123,21 @@ class AiTriageService
   end
 
   def self.build_response(specialty, urgency, tips, lang, source)
-    matched_ids = Doctor.active
+    matched_docs = Doctor.active
       .where('LOWER(specialization) = ?', specialty.downcase)
       .order(rating: :desc)
       .limit(3)
-      .pluck(:id)
 
-    matched_ids = Doctor.active.order(rating: :desc).limit(3).pluck(:id) if matched_ids.empty?
+    matched_docs = Doctor.active.order(rating: :desc).limit(3) if matched_docs.empty?
+    first_tr = matched_docs.first&.translations || {}
+    localized_specialty = first_tr.dig(lang, 'specialization').presence || specialty
 
     {
-      recommendedSpecialty: specialty,
+      recommendedSpecialty: localized_specialty,
+      recommendedSpecialtyKey: specialty,
       urgencyLevel: urgency,
       careTips: tips,
-      matchedDoctorIds: matched_ids,
+      matchedDoctorIds: matched_docs.pluck(:id),
       disclaimer: DISCLAIMERS[lang],
       source:
     }
