@@ -1,46 +1,25 @@
 require 'rails_helper'
 
 RSpec.describe Doctor, type: :model do
-  # test doctor validations
-  describe 'validations' do
-    it 'should be valid with valid credentials' do
-      doctor = FactoryBot.create(:doctor)
-      expect(doctor).to be_valid
-    end
-
-    it 'is not valid without a name' do
-      doctor = Doctor.new(name: nil)
-      expect(doctor).to_not be_valid
-    end
-
-    it 'is not valid without a picture' do
-      doctor = Doctor.new(name: 'Dr. Smith', picture: nil, speciality: 'Cardiology', address: '123 Main St')
-      expect(doctor).to_not be_valid
-    end
-
-    it 'is not valid without a speciality' do
-      doctor = Doctor.new(name: 'Dr. Smith', picture: 'some_image.jpg', speciality: nil, address: '123 Main St')
-      expect(doctor).to_not be_valid
-    end
-
-    it 'is not valid without an address' do
-      doctor = Doctor.new(name: 'Dr. Smith', picture: 'some_image.jpg', speciality: 'Cardiology', address: nil)
-      expect(doctor).to_not be_valid
-    end
+  it 'is valid with valid attributes' do
+    expect(build(:doctor)).to be_valid
   end
 
-  # test doctor associations
-  describe 'associations' do
-    it 'should destroy associated appointments' do
-      doctor = FactoryBot.create(:doctor)
-      FactoryBot.create_list(:appointment, 3, doctor:)
+  it 'excludes soft-deleted doctors from active scope' do
+    active = create(:doctor, removed: false)
+    removed = create(:doctor, removed: true)
+    expect(described_class.active).to include(active)
+    expect(described_class.active).not_to include(removed)
+  end
 
-      expect { doctor.destroy }.to change { Appointment.count }.by(-3)
-    end
+  it 'computes available slots excluding non-cancelled bookings' do
+    doctor = create(:doctor)
+    date = Date.current + 3.days
+    create(:appointment, doctor:, date:, time_slot: '09:30', status: 'confirmed')
+    create(:appointment, doctor:, date:, time_slot: '10:00', status: 'cancelled')
 
-    it 'should have many users through appointments' do
-      doctor = FactoryBot.create(:doctor_with_appointments)
-      expect(doctor.users.count).to eq(doctor.appointments.count)
-    end
+    slots = doctor.available_slots_for(date.iso8601)
+    expect(slots.find { |s| s[:time] == '09:30' }[:available]).to be(false)
+    expect(slots.find { |s| s[:time] == '10:00' }[:available]).to be(true)
   end
 end

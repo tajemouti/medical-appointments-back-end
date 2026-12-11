@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2023_12_17_180825) do
+ActiveRecord::Schema[7.2].define(version: 2026_04_12_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -21,6 +21,12 @@ ActiveRecord::Schema[7.1].define(version: 2023_12_17_180825) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "city"
+    t.date "date"
+    t.string "time_slot"
+    t.string "status", default: "confirmed", null: false
+    t.string "visit_type", default: "in_person", null: false
+    t.text "notes"
+    t.index ["doctor_id", "date", "time_slot"], name: "index_appointments_unique_active_slot", unique: true, where: "(((status)::text <> 'cancelled'::text) AND (date IS NOT NULL) AND (time_slot IS NOT NULL))"
     t.index ["doctor_id"], name: "index_appointments_on_doctor_id"
     t.index ["user_id"], name: "index_appointments_on_user_id"
   end
@@ -32,6 +38,37 @@ ActiveRecord::Schema[7.1].define(version: 2023_12_17_180825) do
     t.string "address"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "specialization"
+    t.string "city"
+    t.decimal "fee", precision: 8, scale: 2, default: "75.0", null: false
+    t.string "photo"
+    t.string "image_key"
+    t.boolean "removed", default: false, null: false
+    t.integer "experience_years", default: 8, null: false
+    t.text "bio"
+    t.jsonb "languages", default: [], null: false
+    t.jsonb "available_days", default: [], null: false
+    t.integer "consultation_duration", default: 30, null: false
+    t.decimal "rating", precision: 3, scale: 2, default: "4.8", null: false
+    t.string "clinic_address"
+    t.decimal "latitude", precision: 10, scale: 6
+    t.decimal "longitude", precision: 10, scale: 6
+    t.jsonb "translations", default: {}, null: false
+    t.index ["city"], name: "index_doctors_on_city"
+    t.index ["removed"], name: "index_doctors_on_removed"
+    t.index ["specialization"], name: "index_doctors_on_specialization"
+  end
+
+  create_table "reviews", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "doctor_id", null: false
+    t.integer "rating", null: false
+    t.text "comment", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["doctor_id", "created_at"], name: "index_reviews_on_doctor_id_and_created_at"
+    t.index ["doctor_id"], name: "index_reviews_on_doctor_id"
+    t.index ["user_id"], name: "index_reviews_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -39,8 +76,13 @@ ActiveRecord::Schema[7.1].define(version: 2023_12_17_180825) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "password_digest"
+    t.string "name"
+    t.string "email"
+    t.string "role", default: "patient", null: false
   end
 
   add_foreign_key "appointments", "doctors"
   add_foreign_key "appointments", "users"
+  add_foreign_key "reviews", "doctors"
+  add_foreign_key "reviews", "users"
 end

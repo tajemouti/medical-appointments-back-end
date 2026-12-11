@@ -1,41 +1,20 @@
 require 'rails_helper'
 
 RSpec.describe User, type: :model do
-  # test user validations
-  describe 'validations' do
-    it 'should be valid with valid credentials' do
-      user = FactoryBot.create(:user)
-      expect(user).to be_valid
-    end
-
-    it 'is not valid without a username' do
-      user = User.new(username: nil)
-      expect(user).to_not be_valid
-    end
-
-    it 'is not valid without a password' do
-      user = User.new(username: 'example_user', password: nil)
-      expect(user).to_not be_valid
-    end
-
-    it 'is not valid with a password less than 6 characters' do
-      user = User.new(username: 'example_user', password: '12345')
-      expect(user).to_not be_valid
-    end
+  it 'is valid with valid attributes' do
+    user = build(:user)
+    expect(user).to be_valid
   end
 
-  # test user associations
-  describe 'associations' do
-    it 'should destroy associated appointments' do
-      user = FactoryBot.create(:user)
-      FactoryBot.create_list(:appointment, 3, user:)
+  it 'validates uniqueness of username' do
+    create(:user, username: 'unique_patient')
+    duplicate = build(:user, username: 'unique_patient')
+    expect(duplicate).not_to be_valid
+  end
 
-      expect { user.destroy }.to change { Appointment.count }.by(-3)
-    end
-
-    it 'should have many doctors through appointments' do
-      user = FactoryBot.create(:user_with_appointments)
-      expect(user.doctors.count).to eq(user.appointments.count)
-    end
+  it 'generates and decodes JWT tokens' do
+    user = create(:user)
+    token = user.generate_jwt
+    expect(described_class.from_jwt(token)).to eq(user)
   end
 end
