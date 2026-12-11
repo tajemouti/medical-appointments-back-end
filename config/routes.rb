@@ -10,13 +10,16 @@ Rails.application.routes.draw do
       post '/login', to: 'auth#login'
       post '/signup', to: 'auth#signup'
       post '/demo_login', to: 'auth#demo_login'
+      post '/admin_demo_login', to: 'auth#admin_demo_login'
 
       resources :users, only: [:create]
+      resources :clinics, only: %i[index create update]
 
       resources :doctors, only: %i[index show create update destroy] do
         member do
           get :availability
           patch :remove
+          patch :restore
         end
         resources :reviews, only: [:create]
       end
@@ -29,6 +32,13 @@ Rails.application.routes.draw do
 
       # Legacy alias for backward compatibility
       resources :appointments, only: %i[index show create update destroy]
+
+      namespace :admin do
+        resources :reservations, only: [:index]
+        resources :doctors, only: [:index]
+        resources :reviews, only: [:index]
+        get '/analytics', to: 'analytics#show'
+      end
 
       get '/stats', to: 'stats#show'
       get '/health_reference/medications', to: 'health_reference#medications'

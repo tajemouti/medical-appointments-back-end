@@ -3,7 +3,8 @@ class Api::V1::ReservationsController < ApplicationController
   before_action :set_reservation, only: %i[show update destroy calendar]
 
   def index
-    scope = @current_user.appointments.includes(doctor: :reviews).order(date: :asc, time_slot: :asc)
+    scope = @current_user.appointments.includes(:user, :clinic, doctor: %i[reviews clinic]).order(date: :asc, time_slot: :asc)
+    scope = scope.for_clinic_slug(requested_clinic_slug) if requested_clinic_slug.present?
     scope = filter_by_status(scope) if params[:status].present?
     render json: scope.map(&:as_api_json), status: :ok
   end
@@ -13,7 +14,9 @@ class Api::V1::ReservationsController < ApplicationController
   end
 
   def create
-    reservation = @current_user.appointments.build(reservation_params)
+    attrs = reservation_params.to_h
+    attrs['clinic_id'] = Clinic.find_by(slug: requested_clinic_slug.downcase)&.id if attrs['clinic_id'].blank? && requested_clinic_slug.present?
+    reservation = @current_user.appointments.build(attrs)
     if reservation.save
       render json: reservation.as_api_json, status: :created
     else
@@ -46,7 +49,8 @@ class Api::V1::ReservationsController < ApplicationController
   private
 
   def set_reservation
-    @reservation = @current_user.appointments.includes(doctor: :reviews).find(params[:id])
+    base = @current_user.role == 'admin' ? Appointment.all : @current_user.appointments
+    @reservation = base.includes(:user, :clinic, doctor: %i[reviews clinic]).find(params[:id])
   end
 
   def filter_by_status(scope)
@@ -63,6 +67,6 @@ class Api::V1::ReservationsController < ApplicationController
   def reservation_params
     source = params[:reservation].is_a?(ActionController::Parameters) ? params[:reservation] : params
     source = params[:appointment] if params[:appointment].is_a?(ActionController::Parameters)
-    source.permit(:doctor_id, :date, :time_slot, :appointment_time, :city, :status, :visit_type, :notes)
+    source.permit(:doctor_id, :clinic_id, :date, :time_slot, :appointment_time, :city, :status, :visit_type, :notes)
   end
 end

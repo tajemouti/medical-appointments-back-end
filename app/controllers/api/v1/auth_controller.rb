@@ -29,6 +29,24 @@ class Api::V1::AuthController < ApplicationController
     render json: { token: user.generate_jwt, user: user.as_public_json }, status: :ok
   end
 
+  def admin_demo_login
+    user = User.find_or_initialize_by(username: 'clinic_admin')
+    if user.new_record?
+      user.assign_attributes(
+        name: 'Dr. Karim Mansouri',
+        email: 'admin@healthclinic.dev',
+        role: 'admin',
+        password: 'password123',
+        password_confirmation: 'password123'
+      )
+      user.save!
+    elsif user.role != 'admin'
+      user.update!(role: 'admin')
+    end
+
+    render json: { token: user.generate_jwt, user: user.as_public_json }, status: :ok
+  end
+
   private
 
   def auth_params

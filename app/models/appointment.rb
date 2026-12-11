@@ -4,6 +4,9 @@ class Appointment < ApplicationRecord
 
   belongs_to :user
   belongs_to :doctor
+  belongs_to :clinic, optional: true
+
+  scope :for_clinic_slug, ->(slug) { slug.present? ? joins(:clinic).where(clinics: { slug: slug.to_s.downcase }) : all }
 
   before_validation :sync_date_and_time_fields
 
@@ -19,21 +22,13 @@ class Appointment < ApplicationRecord
   end
 
   def as_api_json
-    {
-      id:,
-      user_id:,
-      doctor_id:,
-      doctor_name: doctor&.name,
-      date: date&.iso8601,
-      time_slot:,
-      appointment_time: appointment_time&.iso8601,
-      city:,
-      status:,
-      visit_type:,
-      notes:,
-      created_at: created_at&.iso8601,
-      doctor: doctor&.as_api_json
-    }
+    resolved_clinic = clinic || doctor&.clinic
+    base_api_attributes.merge(
+      clinic_id: clinic_id || doctor&.clinic_id,
+      clinic: resolved_clinic&.as_summary_json,
+      doctor: doctor&.as_api_json,
+      patient: user&.as_public_json
+    )
   end
 
   def to_ics
@@ -72,7 +67,33 @@ class Appointment < ApplicationRecord
     Time.zone.local(date.year, date.month, date.day, hour, minute)
   end
 
+  def base_api_attributes
+    {
+      id:,
+      user_id:,
+      doctor_id:,
+      doctor_name: doctor&.name,
+      patient_name: user&.name.presence || user&.username,
+      date: date&.iso8601,
+      time_slot:,
+      appointment_time: appointment_time&.iso8601,
+      city:,
+      status:,
+      visit_type:,
+      notes:,
+      created_at: created_at&.iso8601
+    }
+  end
+
   def sync_date_and_time_fields
+    sync_schedule_columns
+    self.city = doctor.city if city.blank? && doctor.present?
+    self.clinic_id ||= doctor&.clinic_id
+    self.status = 'confirmed' if status.blank?
+    self.visit_type = 'in_person' if visit_type.blank?
+  end
+
+  def sync_schedule_columns
     if appointment_time.present?
       self.date ||= appointment_time.to_date
       self.time_slot ||= appointment_time.strftime('%H:%M')
@@ -80,9 +101,6 @@ class Appointment < ApplicationRecord
       hour, minute = time_slot.to_s.split(':').map(&:to_i)
       self.appointment_time = Time.zone.local(date.year, date.month, date.day, hour, minute)
     end
-    self.city = doctor.city if city.blank? && doctor.present?
-    self.status = 'confirmed' if status.blank?
-    self.visit_type = 'in_person' if visit_type.blank?
   end
 
   def no_double_booking

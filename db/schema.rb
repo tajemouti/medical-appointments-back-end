@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_04_12_000003) do
+ActiveRecord::Schema[7.2].define(version: 2026_04_12_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -26,9 +26,30 @@ ActiveRecord::Schema[7.2].define(version: 2026_04_12_000003) do
     t.string "status", default: "confirmed", null: false
     t.string "visit_type", default: "in_person", null: false
     t.text "notes"
+    t.bigint "clinic_id"
+    t.index ["clinic_id"], name: "index_appointments_on_clinic_id"
     t.index ["doctor_id", "date", "time_slot"], name: "index_appointments_unique_active_slot", unique: true, where: "(((status)::text <> 'cancelled'::text) AND (date IS NOT NULL) AND (time_slot IS NOT NULL))"
     t.index ["doctor_id"], name: "index_appointments_on_doctor_id"
     t.index ["user_id"], name: "index_appointments_on_user_id"
+  end
+
+  create_table "clinics", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.string "city"
+    t.string "country"
+    t.string "phone"
+    t.string "email"
+    t.string "address"
+    t.string "api_token", null: false
+    t.string "accent_color", default: "#0D9488"
+    t.boolean "active", default: true, null: false
+    t.jsonb "translations", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_clinics_on_active"
+    t.index ["api_token"], name: "index_clinics_on_api_token", unique: true
+    t.index ["slug"], name: "index_clinics_on_slug", unique: true
   end
 
   create_table "doctors", force: :cascade do |t|
@@ -54,7 +75,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_04_12_000003) do
     t.decimal "latitude", precision: 10, scale: 6
     t.decimal "longitude", precision: 10, scale: 6
     t.jsonb "translations", default: {}, null: false
+    t.bigint "clinic_id"
     t.index ["city"], name: "index_doctors_on_city"
+    t.index ["clinic_id"], name: "index_doctors_on_clinic_id"
     t.index ["removed"], name: "index_doctors_on_removed"
     t.index ["specialization"], name: "index_doctors_on_specialization"
   end
@@ -81,8 +104,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_04_12_000003) do
     t.string "role", default: "patient", null: false
   end
 
+  add_foreign_key "appointments", "clinics"
   add_foreign_key "appointments", "doctors"
   add_foreign_key "appointments", "users"
+  add_foreign_key "doctors", "clinics"
   add_foreign_key "reviews", "doctors"
   add_foreign_key "reviews", "users"
 end

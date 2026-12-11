@@ -16,6 +16,28 @@ class ApplicationController < ActionController::API
     render json: { error: 'Unauthorized' }, status: :unauthorized
   end
 
+  def authorize_admin!
+    authorize_request
+    return if performed?
+    return if @current_user&.role == 'admin'
+
+    render json: { error: 'Admin privileges required' }, status: :forbidden
+  end
+
+  def optional_current_user
+    token = extract_token
+    return nil if token.blank?
+
+    decoded = JWT.decode(token, Rails.application.secret_key_base)[0]
+    User.find_by(id: decoded['id'])
+  rescue JWT::DecodeError
+    nil
+  end
+
+  def requested_clinic_slug
+    params[:clinic_slug].presence || request.headers['X-Clinic-Slug'].presence
+  end
+
   def extract_token
     header = request.headers['Authorization']
     return header.split.last if header.present?

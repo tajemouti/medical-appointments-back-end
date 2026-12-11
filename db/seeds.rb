@@ -1,4 +1,66 @@
-puts 'Seeding Health Clinic database...'
+puts 'Seeding Health Clinic multi-clinic database...'
+
+clinics_data = [
+  {
+    name: 'Health Clinic',
+    slug: 'health-clinic',
+    city: 'Casablanca',
+    country: 'Morocco',
+    phone: '+212 522 48 12 00',
+    email: 'contact@healthclinic.dev',
+    address: '42 Boulevard d\'Anfa, Racine, Casablanca',
+    accent_color: '#0D9488',
+    active: true,
+    translations: {
+      en: { name: 'Health Clinic', city: 'Casablanca', country: 'Morocco' },
+      fr: { name: 'Health Clinic', city: 'Casablanca', country: 'Maroc' },
+      ar: { name: 'Health Clinic', city: 'الدار البيضاء', country: 'المغرب' }
+    }
+  },
+  {
+    name: 'Atlas Care Clinic',
+    slug: 'atlas-care',
+    city: 'Casablanca',
+    country: 'Morocco',
+    phone: '+212 522 94 31 10',
+    email: 'desk@atlascare.dev',
+    address: '108 Boulevard Zerktouni, Maarif, Casablanca',
+    accent_color: '#4338CA',
+    active: true,
+    translations: {
+      en: { name: 'Atlas Care Clinic', city: 'Casablanca', country: 'Morocco' },
+      fr: { name: 'Clinique Atlas Care', city: 'Casablanca', country: 'Maroc' },
+      ar: { name: 'عيادة أطلس كير', city: 'الدار البيضاء', country: 'المغرب' }
+    }
+  },
+  {
+    name: 'Medina Heart Center',
+    slug: 'medina-heart',
+    city: 'Rabat',
+    country: 'Morocco',
+    phone: '+212 537 68 20 45',
+    email: 'care@medinaheart.dev',
+    address: '27 Avenue Fal Ould Oumeir, Agdal, Rabat',
+    accent_color: '#0284C7',
+    active: true,
+    translations: {
+      en: { name: 'Medina Heart Center', city: 'Rabat', country: 'Morocco' },
+      fr: { name: 'Centre Médina Cœur', city: 'Rabat', country: 'Maroc' },
+      ar: { name: 'مركز المدينة للقلب', city: 'الرباط', country: 'المغرب' }
+    }
+  }
+]
+
+clinics_by_slug = clinics_data.each_with_object({}) do |attrs, acc|
+  clinic = Clinic.find_or_initialize_by(slug: attrs[:slug])
+  clinic.assign_attributes(attrs)
+  clinic.save!
+  acc[clinic.slug] = clinic
+end
+
+primary_clinic = clinics_by_slug['health-clinic']
+atlas_clinic = clinics_by_slug['atlas-care']
+medina_clinic = clinics_by_slug['medina-heart']
 
 demo_patient = User.find_or_initialize_by(username: 'demo_patient')
 demo_patient.assign_attributes(
@@ -593,12 +655,23 @@ doctors_data = [
   }
 ]
 
-seeded_doctors = doctors_data.map do |attrs|
+seeded_doctors = doctors_data.each_with_index.map do |attrs, idx|
+  assigned_clinic = if idx < 8
+                      primary_clinic
+                    elsif idx < 11
+                      atlas_clinic
+                    else
+                      medina_clinic
+                    end
+
   doctor = Doctor.find_or_initialize_by(name: attrs[:name])
-  doctor.assign_attributes(attrs.merge(removed: false))
+  doctor.assign_attributes(attrs.merge(removed: false, clinic: assigned_clinic))
   doctor.save!
   doctor
 end
+
+# Backfill any legacy doctors without a clinic
+Doctor.where(clinic_id: nil).update_all(clinic_id: primary_clinic.id)
 
 # Seed sample reservations idempotently
 sample_reservations = [
@@ -641,6 +714,26 @@ sample_reservations = [
     status: 'cancelled',
     visit_type: 'telehealth',
     notes: 'Rescheduled due to travel conflict.'
+  },
+  {
+    user: reviewer_two,
+    doctor: seeded_doctors[8],
+    date: Date.current + 2.days,
+    time_slot: '09:30',
+    city: seeded_doctors[8].city,
+    status: 'confirmed',
+    visit_type: 'in_person',
+    notes: 'Quarterly HbA1c and thyroid hormone follow-up.'
+  },
+  {
+    user: reviewer_two,
+    doctor: seeded_doctors[11],
+    date: Date.current - 2.days,
+    time_slot: '11:30',
+    city: seeded_doctors[11].city,
+    status: 'completed',
+    visit_type: 'telehealth',
+    notes: 'Stress management and sleep hygiene consultation.'
   }
 ]
 
@@ -653,7 +746,12 @@ sample_reservations.each do |res_attrs|
   )
   next if existing
 
-  Appointment.create!(res_attrs)
+  Appointment.create!(res_attrs.merge(clinic: res_attrs[:doctor].clinic))
+end
+
+# Backfill any legacy appointments without a clinic
+Appointment.where(clinic_id: nil).includes(:doctor).find_each do |appt|
+  appt.update_column(:clinic_id, appt.doctor&.clinic_id || primary_clinic.id)
 end
 
 # Seed verified patient reviews idempotently
@@ -676,4 +774,4 @@ seeded_doctors.each_with_index do |doctor, idx|
   )
 end
 
-puts "Seeded #{User.count} users, #{Doctor.count} doctors, #{Appointment.count} appointments, #{Review.count} reviews."
+puts "Seeded #{Clinic.count} clinics, #{User.count} users, #{Doctor.count} doctors, #{Appointment.count} appointments, #{Review.count} reviews."
