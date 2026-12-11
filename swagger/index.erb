@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Clinic API — Interactive OpenAPI Docs</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" type="text/css" href="./swagger-ui.css" />
+  <link rel="stylesheet" type="text/css" href="/swagger-custom.css" />
+</head>
+
+<body>
+  <header class="hc-topbar">
+    <a href="/" class="hc-brand" aria-label="Health Clinic API Home">
+      <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="64" height="64" rx="16" fill="#0D9488"/>
+        <rect x="27" y="13" width="10" height="38" rx="4" fill="#FFFFFF"/>
+        <rect x="13" y="27" width="38" height="10" rx="4" fill="#FFFFFF"/>
+        <path d="M12 34h11l4-9 6 18 5-12 3 3h11" stroke="#F43F5E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Health <span class="hc-brand-accent">Clinic API</span></span>
+    </a>
+    <a href="/" class="hc-portal-link">&larr; API Portal</a>
+  </header>
+
+  <div id="swagger-ui"></div>
+
+  <script src="./swagger-ui-bundle.js"></script>
+  <script src="./swagger-ui-standalone-preset.js"></script>
+  <script>
+    window.onload = function () {
+      var configObject = JSON.parse('<%= config_object.to_json %>');
+      var oauthConfigObject = JSON.parse('<%= oauth_config_object.to_json %>');
+
+      configObject.dom_id = "#swagger-ui";
+      configObject.presets = [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset];
+      configObject.layout = "StandaloneLayout";
+      configObject.validatorUrl = null;
+
+      if (!configObject.hasOwnProperty("oauth2RedirectUrl")) {
+        configObject.oauth2RedirectUrl = window.location.href.replace("index.html", "oauth2-redirect.html");
+      }
+
+      const ui = SwaggerUIBundle(configObject);
+      ui.initOAuth(oauthConfigObject);
+    };
+  </script>
+</body>
+</html>

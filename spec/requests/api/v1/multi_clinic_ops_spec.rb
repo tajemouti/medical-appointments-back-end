@@ -1,8 +1,8 @@
 require 'swagger_helper'
 
 RSpec.describe 'Multi-Clinic & Admin Operations API', type: :request do
-  let(:admin) { create(:user, username: 'ops_admin', role: 'admin') }
-  let(:patient) { create(:user, username: 'ops_patient', role: 'patient') }
+  let(:admin) { create(:user, role: 'admin') }
+  let(:patient) { create(:user, role: 'patient') }
   let(:Authorization) { "Bearer #{admin.generate_jwt}" }
 
   path '/api/v1/admin_demo_login' do
@@ -26,11 +26,17 @@ RSpec.describe 'Multi-Clinic & Admin Operations API', type: :request do
       produces 'application/json'
 
       response '200', 'clinics listed' do
-        let!(:clinic) { create(:clinic, name: 'Health Clinic', slug: 'health-clinic') }
+        let!(:clinic) do
+          Clinic.find_or_create_by!(slug: 'health-clinic') do |c|
+            c.name = 'Health Clinic'
+            c.city = 'Casablanca'
+            c.country = 'Morocco'
+          end
+        end
         run_test! do |response|
           data = JSON.parse(response.body)
           expect(data).to be_an(Array)
-          expect(data.map { |c| c['slug'] }).to include('health-clinic')
+          expect(data.map { |c| c['slug'] }).to include(clinic.slug)
         end
       end
     end
@@ -118,7 +124,7 @@ RSpec.describe 'Multi-Clinic & Admin Operations API', type: :request do
       parameter name: :search, in: :query, type: :string, required: false
 
       response '200', 'all reservations returned' do
-        let!(:clinic_a) { create(:clinic, slug: 'clinic-a') }
+        let!(:clinic_a) { create(:clinic) }
         let!(:doc_a) { create(:doctor, clinic: clinic_a) }
         let!(:appt) { create(:appointment, user: patient, doctor: doc_a, clinic: clinic_a) }
 
@@ -158,7 +164,7 @@ RSpec.describe 'Multi-Clinic & Admin Operations API', type: :request do
       parameter name: :clinic_slug, in: :query, type: :string, required: false
 
       response '200', 'analytics returned' do
-        let!(:clinic) { create(:clinic, slug: 'analytics-clinic') }
+        let!(:clinic) { create(:clinic) }
         let!(:doc) { create(:doctor, clinic:, fee: 120.0) }
         let!(:appt) { create(:appointment, user: patient, doctor: doc, clinic:, status: 'confirmed') }
 
@@ -194,12 +200,12 @@ RSpec.describe 'Multi-Clinic & Admin Operations API', type: :request do
 
   describe 'Tenant header scoping (X-Clinic-Slug)' do
     it 'filters doctors by X-Clinic-Slug header without breaking unscoped calls' do
-      clinic_one = create(:clinic, slug: 'tenant-one')
-      clinic_two = create(:clinic, slug: 'tenant-two')
+      clinic_one = create(:clinic)
+      clinic_two = create(:clinic)
       doc_one = create(:doctor, clinic: clinic_one)
       doc_two = create(:doctor, clinic: clinic_two)
 
-      get '/api/v1/doctors', headers: { 'X-Clinic-Slug' => 'tenant-one' }
+      get '/api/v1/doctors', headers: { 'X-Clinic-Slug' => clinic_one.slug }
       expect(response).to have_http_status(:ok)
       ids = JSON.parse(response.body).map { |d| d['id'] }
       expect(ids).to include(doc_one.id)
