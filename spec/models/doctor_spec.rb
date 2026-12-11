@@ -22,4 +22,15 @@ RSpec.describe Doctor, type: :model do
     expect(slots.find { |s| s[:time] == '09:30' }[:available]).to be(false)
     expect(slots.find { |s| s[:time] == '10:00' }[:available]).to be(true)
   end
+
+  it 'accepts valid HTTPS URLs and base64 image data URLs for photo' do
+    expect(build(:doctor, photo: 'https://example.com/doctor.jpg', image_key: nil)).to be_valid
+    expect(build(:doctor, photo: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==', image_key: nil)).to be_valid
+  end
+
+  it 'rejects invalid or oversized photo strings' do
+    expect(build(:doctor, photo: 'javascript:alert(1)', image_key: nil)).not_to be_valid
+    oversized = "data:image/jpeg;base64,#{'A' * 270_000}"
+    expect(build(:doctor, photo: oversized, image_key: nil)).not_to be_valid
+  end
 end

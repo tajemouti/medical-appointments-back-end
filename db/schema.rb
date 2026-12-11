@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_04_12_000002) do
+ActiveRecord::Schema[7.2].define(version: 2026_04_12_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -33,7 +33,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_04_12_000002) do
 
   create_table "doctors", force: :cascade do |t|
     t.string "name"
-    t.string "picture"
+    t.text "picture"
     t.string "speciality"
     t.string "address"
     t.datetime "created_at", null: false
@@ -41,7 +41,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_04_12_000002) do
     t.string "specialization"
     t.string "city"
     t.decimal "fee", precision: 8, scale: 2, default: "75.0", null: false
-    t.string "photo"
+    t.text "photo"
     t.string "image_key"
     t.boolean "removed", default: false, null: false
     t.integer "experience_years", default: 8, null: false

@@ -4,6 +4,9 @@ class Doctor < ApplicationRecord
     14:00 14:30 15:00 15:30 16:00 16:30
   ].freeze
 
+  MAX_PHOTO_LENGTH = 260_000
+  PHOTO_URL_REGEX = %r{\A(https?://[^\s]+|/images/[^\s]+|data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+)\z}i
+
   has_many :appointments, dependent: :destroy
   has_many :users, through: :appointments
   has_many :reviews, dependent: :destroy
@@ -18,6 +21,7 @@ class Doctor < ApplicationRecord
   validates :fee, numericality: { greater_than_or_equal_to: 0 }
   validates :consultation_duration, numericality: { only_integer: true, greater_than: 0 }
   validates :rating, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 5 }
+  validate :valid_photo_format, if: -> { photo.present? }
 
   def recalculate_rating!
     avg = reviews.average(:rating)
@@ -71,7 +75,7 @@ class Doctor < ApplicationRecord
     {
       photo: resolved_photo,
       picture: resolved_photo,
-      image_key: image_key.presence || 'default-doctor.jpg',
+      image_key:,
       clinic_address: resolved_address,
       address: resolved_address,
       latitude: latitude&.to_f,
@@ -94,9 +98,16 @@ class Doctor < ApplicationRecord
   end
 
   def apply_default_values
-    self.image_key = image_key.presence || 'default-doctor.jpg'
     self.city = city.presence || 'Casablanca'
     self.available_days = %w[Monday Tuesday Wednesday Thursday Friday] if available_days.blank?
     self.languages = %w[English French] if languages.blank?
+  end
+
+  def valid_photo_format
+    if photo.bytesize > MAX_PHOTO_LENGTH
+      errors.add(:photo, 'exceeds maximum allowed size (250KB)')
+    elsif !photo.match?(PHOTO_URL_REGEX)
+      errors.add(:photo, 'must be a valid http(s) URL, relative /images/ path, or base64 image data URL')
+    end
   end
 end
